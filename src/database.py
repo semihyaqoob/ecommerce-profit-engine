@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import String, Integer
+from sqlalchemy import String, Integer, DateTime
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -8,8 +8,9 @@ class Base(DeclarativeBase):
     pass
 
 
+# Die erste Tabelle bauen, welche alle imports in das engine speichert
 class ImportBatch(Base):
-    """Die erste Tabelle bauen, welche alle imports in das engine speichert"""
+    """Audit-Log: eine Zeile pro importierter Datei"""
 
     __tablename__ = "import_batches"
 
@@ -20,3 +21,17 @@ class ImportBatch(Base):
     rows_processed: Mapped[int] = mapped_column(Integer)
     rows_inserted: Mapped[int] = mapped_column(Integer)
     rows_updated: Mapped[int] = mapped_column(Integer)
+
+
+# Lagert die Bestellungen und deren Daten in sich
+class Order(Base):
+    """Header-Tabelle: eine Zeile pro eBay-Bestellung"""
+
+    __tablename__ = "orders"
+
+    ebay_order_id: Mapped[str] = mapped_column(String(50), primary_key=True)
+    amazon_order_id: Mapped[str | None] = mapped_column(String(50))
+    order_date: Mapped[datetime] = mapped_column(DateTime)
+    item_title: Mapped[str] = mapped_column(String(150))
+    total_quantity: Mapped[int] = mapped_column(Integer, default=1)
+
