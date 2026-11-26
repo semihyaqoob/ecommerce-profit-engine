@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
-from sqlalchemy import String, Integer, DateTime
+from decimal import Decimal
+from sqlalchemy import String, Integer, DateTime, Numeric, Boolean
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -34,4 +35,11 @@ class Order(Base):
     order_date: Mapped[datetime] = mapped_column(DateTime)
     item_title: Mapped[str] = mapped_column(String(150))
     total_quantity: Mapped[int] = mapped_column(Integer, default=1)
-
+    ecomsniper_earnings: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    amazon_cost: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    ebay_gross_revenue: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
+    ebay_selling_fee: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
+    ebay_ad_fee: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
+    refund_net: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
+    held_amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
+    is_returned: Mapped[bool] = mapped_column(Boolean, default=False)
