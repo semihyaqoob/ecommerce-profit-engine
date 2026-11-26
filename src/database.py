@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from decimal import Decimal
-from sqlalchemy import String, Integer, DateTime, Numeric, Boolean
+from sqlalchemy import String, Integer, DateTime, Numeric, Boolean, ForeignKey
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -43,3 +43,10 @@ class Order(Base):
     refund_net: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
     held_amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
     is_returned: Mapped[bool] = mapped_column(Boolean, default=False)
+    net_profit: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    profit_margin_pct: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    has_official_ebay_data: Mapped[bool] = mapped_column(Boolean, default=False)
+    has_missing_cogs: Mapped[bool] = mapped_column(Boolean, default=True)
+    last_batch_id: Mapped[int | None] = mapped_column(ForeignKey("import_batches.batch_id"))
+
+
