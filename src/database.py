@@ -50,3 +50,19 @@ class Order(Base):
     last_batch_id: Mapped[int | None] = mapped_column(ForeignKey("import_batches.batch_id"))
 
 
+class OrderItem(Base):
+    """Line-Item-Tabelle: eine Zeile pro Artikel einer Bestellung"""
+
+    __tablename__ = "order_items"
+
+    item_id: Mapped[int] = mapped_column(primary_key=True)
+    ebay_order_id: Mapped[str] = mapped_column(
+        String(50),
+        ForeignKey("orders.ebay_order_id", ondelete="CASCADE") , index=True)
+    ebay_item_number: Mapped[str | None] = mapped_column(String(50))
+    sku: Mapped[str | None] = mapped_column(String(50))
+    title: Mapped[str] = mapped_column(String(150))
+    quantity: Mapped[int] = mapped_column(Integer, default=1)
+    item_gross_price: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
+    item_amazon_cost: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    is_item_returned: Mapped[bool] = mapped_column(Boolean, default=False)
