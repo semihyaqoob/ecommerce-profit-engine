@@ -1,7 +1,8 @@
 from datetime import datetime, timezone
 from decimal import Decimal
-from sqlalchemy import String, Integer, DateTime, Numeric, Boolean, ForeignKey
+from sqlalchemy import String, Integer, DateTime, Numeric, Boolean, ForeignKey, event, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.engine import Engine
 
 
 # Eine Basisklasse bauen, von der dann alle Tabellen erben. DeclarativeBase sorgt für Python -> SQL
@@ -66,3 +67,18 @@ class OrderItem(Base):
     item_gross_price: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
     item_amazon_cost: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     is_item_returned: Mapped[bool] = mapped_column(Boolean, default=False)
+
+@event.listens_for(Engine, "connect")
+def _enable_sqlite_foreign_keys(dbapi_connection, connection_record):
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.close()
+
+
+def init_db(db_url: str = "sqlite:///data/ecommerce.db") -> Engine:
+    """Verbindung zur Datenbank und Tabellen anlegen"""
+
+    engine = create_engine(db_url)
+    Base.metadata.create_all(engine)
+    return engine
+    
