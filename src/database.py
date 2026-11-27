@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from decimal import Decimal
 from sqlalchemy import String, Integer, DateTime, Numeric, Boolean, ForeignKey, event, create_engine
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
 from sqlalchemy.engine import Engine
 
 
@@ -81,4 +81,3 @@ def init_db(db_url: str = "sqlite:///data/ecommerce.db") -> Engine:
     engine = create_engine(db_url)
     Base.metadata.create_all(engine)
     return engine
-    
