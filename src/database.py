@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from decimal import Decimal
 from sqlalchemy import String, Integer, DateTime, Numeric, Boolean, ForeignKey, event, create_engine
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session, relationship
 from sqlalchemy.engine import Engine
 
 
@@ -34,8 +34,6 @@ class Order(Base):
     ebay_order_id: Mapped[str] = mapped_column(String(50), primary_key=True)
     amazon_order_id: Mapped[str | None] = mapped_column(String(50))
     order_date: Mapped[datetime] = mapped_column(DateTime)
-    item_title: Mapped[str] = mapped_column(String(150))
-    total_quantity: Mapped[int] = mapped_column(Integer, default=1)
     ecomsniper_earnings: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     amazon_cost: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     ebay_gross_revenue: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
@@ -44,12 +42,15 @@ class Order(Base):
     refund_net: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
     held_amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
     is_returned: Mapped[bool] = mapped_column(Boolean, default=False)
-    net_profit: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
-    profit_margin_pct: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    fulfillment_type: Mapped[str] = mapped_column(String(10), default="auto")
+    amazon_note: Mapped[str | None] = mapped_column(String(100))
+    ebay_net_amount: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     has_official_ebay_data: Mapped[bool] = mapped_column(Boolean, default=False)
-    has_missing_cogs: Mapped[bool] = mapped_column(Boolean, default=True)
+    profit_margin_pct: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    net_profit: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     last_batch_id: Mapped[int | None] = mapped_column(ForeignKey("import_batches.batch_id"))
-
+    items: Mapped[list["OrderItem"]] = relationship(back_populates="order", cascade="all, delete-orphan")
+    # forward reference 
 
 class OrderItem(Base):
     """Line-Item-Tabelle: eine Zeile pro Artikel einer Bestellung"""
@@ -59,14 +60,15 @@ class OrderItem(Base):
     item_id: Mapped[int] = mapped_column(primary_key=True)
     ebay_order_id: Mapped[str] = mapped_column(
         String(50),
-        ForeignKey("orders.ebay_order_id", ondelete="CASCADE") , index=True)
+        ForeignKey("orders.ebay_order_id", ondelete="CASCADE"), index=True)
     ebay_item_number: Mapped[str | None] = mapped_column(String(50))
     sku: Mapped[str | None] = mapped_column(String(50))
     title: Mapped[str] = mapped_column(String(150))
     quantity: Mapped[int] = mapped_column(Integer, default=1)
     item_gross_price: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
-    item_amazon_cost: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     is_item_returned: Mapped[bool] = mapped_column(Boolean, default=False)
+    order: Mapped["Order"] = relationship(back_populates="items")
+
 
 @event.listens_for(Engine, "connect")
 def _enable_sqlite_foreign_keys(dbapi_connection, connection_record):
