@@ -13,19 +13,16 @@ def test_simple_decimal():
 def test_negative():
     assert parse_german_decimal("-12,50") == Decimal("-12.50")
 
-def test_dashes_are_none():
-    assert parse_german_decimal("--") is None
-
-def test_empty_and_none():
-    assert parse_german_decimal("") is None
-    assert parse_german_decimal(None) is None
-
 def test_whitespace():
     assert parse_german_decimal(" 21,32 ") == Decimal("21.32")
 
 def test_invalid_text_raises():
     with pytest.raises(InvalidOperation):
         parse_german_decimal("abc")
+
+def test_unbekannter_monat():
+    with pytest.raises(ValueError):
+        parse_german_date("1. Foo 2026")
 
 
 @pytest.mark.parametrize("text, erwartet", [
@@ -63,6 +60,11 @@ def test_monate_ebay_es(text, erwartet):
     assert parse_german_date(text) == erwartet
 
 
-def test_unbekannter_monat():
-    with pytest.raises(ValueError):
-        parse_german_date("1. Foo 2026")
+@pytest.mark.parametrize("value", [
+    None,
+    float("nan"),
+    "--",
+    ""
+])
+def test_leere_werte_ergeben_none(value):
+    assert parse_german_decimal(value) is None

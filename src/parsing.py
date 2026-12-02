@@ -1,5 +1,6 @@
 from decimal import Decimal
 from datetime import datetime
+import pandas as pd
 
 MONATE = {"jan": 1,
           "feb": 2,
@@ -43,10 +44,10 @@ def parse_german_date(value: str) -> datetime:
 
 
 
-def parse_german_decimal(value: str | None) -> Decimal | None:
+def parse_german_decimal(value: str | float | None) -> Decimal | None:
     """Wandelt deutschen zahlentext in decimal um"""
 
-    if value is None:
+    if pd.isna(value):
         return None
 
     cleaned = value.strip()
