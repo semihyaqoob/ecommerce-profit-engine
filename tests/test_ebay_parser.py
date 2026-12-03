@@ -1,5 +1,6 @@
 import pandas as pd
-from src.ebay_parser import filter_orders
+from decimal import Decimal
+from src.ebay_parser import filter_orders, convert_amounts
 
 def test_filter_orders_behaelt_nur_bestellungen():
     transaktionen = pd.DataFrame({
@@ -10,3 +11,12 @@ def test_filter_orders_behaelt_nur_bestellungen():
 
     assert len(ergebnis) == 1
 
+def test_convert_amounts_wandelt_betraege_um():
+    betraege = pd.DataFrame({
+        "Betrag abzügl. Kosten": ["58,34","--"]
+    })
+
+    ergebnis = convert_amounts(betraege, ["Betrag abzügl. Kosten"])
+
+    assert ergebnis["Betrag abzügl. Kosten"].iloc[0] == Decimal("58.34")
+    assert ergebnis["Betrag abzügl. Kosten"].iloc[1] is None

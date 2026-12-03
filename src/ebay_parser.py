@@ -1,4 +1,5 @@
 import pandas as pd
+from src.parsing import parse_german_decimal
 
 def load_ebay_csv(path: str) -> pd.DataFrame:
     """Liest einen ebay transaktionsbericht ein"""
@@ -11,3 +12,11 @@ def filter_orders(transaktionen: pd.DataFrame) -> pd.DataFrame:
     filtriert = transaktionen[transaktionen["Typ"] == "Bestellung"]
 
     return filtriert
+
+def convert_amounts(transaktionen, spalten: list[str]) -> pd.DataFrame:
+    ergebnis = transaktionen.copy()
+
+    for spalte in spalten:
+        ergebnis[spalte] = ergebnis[spalte].apply(parse_german_decimal)
+
+    return ergebnis
