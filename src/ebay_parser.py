@@ -30,5 +30,13 @@ def convert_dates(transaktionen: pd.DataFrame) -> pd.DataFrame:
 
     return ergebnis
 
+def build_orders(transaktionen: pd.DataFrame) -> pd.DataFrame:
+    """Fasst alle Bestellungszeilen in eine Zeile pro Bestellung um"""
+    ergebnis = transaktionen.groupby("Bestellnummer").agg(
+        netto=("Betrag abzügl. Kosten", "sum"),
+        order_date=("Datum der Transaktionserstellung", "first")
+    )
+
+    return ergebnis
 
 
