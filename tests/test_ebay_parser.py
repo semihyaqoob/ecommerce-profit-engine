@@ -1,6 +1,7 @@
 import pandas as pd
 from decimal import Decimal
-from src.ebay_parser import filter_orders, convert_amounts
+from src.ebay_parser import filter_orders, convert_amounts, convert_dates
+from datetime import datetime
 
 def test_filter_orders_behaelt_nur_bestellungen():
     transaktionen = pd.DataFrame({
@@ -20,3 +21,14 @@ def test_convert_amounts_wandelt_betraege_um():
 
     assert ergebnis["Betrag abzügl. Kosten"].iloc[0] == Decimal("58.34")
     assert ergebnis["Betrag abzügl. Kosten"].iloc[1] is None
+
+def test_convert_dates_wandelt_datume_um():
+    datume = pd.DataFrame({
+        "Datum der Transaktionserstellung": ["26. Nov. 2026", "16. Aug 2026"],
+        "Typ": ["Bestellung", "Bestellung"]
+    })
+
+    ergebnis = convert_dates(datume)
+
+    assert ergebnis["Datum der Transaktionserstellung"].iloc[0] == datetime(2026, 11, 26)
+    assert ergebnis["Datum der Transaktionserstellung"].iloc[1] == datetime(2026, 8, 16)

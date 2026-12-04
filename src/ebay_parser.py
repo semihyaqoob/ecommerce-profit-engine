@@ -1,5 +1,5 @@
 import pandas as pd
-from src.parsing import parse_german_decimal
+from src.parsing import parse_german_decimal, parse_german_date
 
 def load_ebay_csv(path: str) -> pd.DataFrame:
     """Liest einen ebay transaktionsbericht ein"""
@@ -14,9 +14,21 @@ def filter_orders(transaktionen: pd.DataFrame) -> pd.DataFrame:
     return filtriert
 
 def convert_amounts(transaktionen, spalten: list[str]) -> pd.DataFrame:
+    """Ändert die Zahlen in Decimal um"""
     ergebnis = transaktionen.copy()
 
     for spalte in spalten:
         ergebnis[spalte] = ergebnis[spalte].apply(parse_german_decimal)
 
     return ergebnis
+
+def convert_dates(transaktionen: pd.DataFrame) -> pd.DataFrame:
+    """Ändert die Datume in datetime um"""
+    ergebnis = transaktionen.copy()
+
+    ergebnis["Datum der Transaktionserstellung"] = ergebnis["Datum der Transaktionserstellung"].apply(parse_german_date)
+
+    return ergebnis
+
+
+
