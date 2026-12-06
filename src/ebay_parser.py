@@ -58,9 +58,12 @@ def build_orders(transaktionen: pd.DataFrame) -> pd.DataFrame:
     ergebnis = transaktionen.groupby("Bestellnummer").agg(
         netto=("Betrag abzügl. Kosten", sum_or_none),
         order_date=("Datum der Transaktionserstellung", "first")
-
     )
 
     return ergebnis
 
+def build_items(transaktionen: pd.DataFrame) -> pd.DataFrame:
+    """Gibt nur die Zeilen mit echter Artikelnummer zurück, eine Zeile pro Artikel-Position"""
+    ergebnis = transaktionen[transaktionen["Artikelnr."] != "--"]
 
+    return ergebnis

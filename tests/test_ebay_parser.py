@@ -1,6 +1,6 @@
 import pandas as pd
 from decimal import Decimal
-from src.ebay_parser import filter_orders, convert_amounts, convert_dates, build_orders, parse_german_decimal
+from src.ebay_parser import filter_orders, convert_amounts, convert_dates, build_orders, parse_german_decimal, build_items
 from datetime import datetime
 
 def test_filter_orders_behaelt_nur_bestellungen():
@@ -60,3 +60,15 @@ def test_netto_null():
 
 def test_real_null():
     assert parse_german_decimal("0,00") == Decimal("0.00")
+
+def test_build_items():
+    bpitems = pd.DataFrame({
+        "Bestellnummer": ["22-15314-49031", "22-15314-49031", "22-15314-49031", "11-11111-11111"],
+        "Artikelnr.": ["--", "198544181176", "198718981187", "198507797072"],
+        "Stückzahl": ["--", "1", "1", "2"],
+        "Zwischensumme Artikel": [None, Decimal("46.99"), Decimal("22.99"), Decimal("37.98")]
+    })
+
+    ergebnis = build_items(bpitems)
+
+    assert len(ergebnis) == 3
