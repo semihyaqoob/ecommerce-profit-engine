@@ -1,5 +1,20 @@
 import pandas as pd
+from decimal import Decimal
 from src.parsing import parse_german_decimal, parse_german_date
+
+BETRAGSSPALTEN = ["Betrag abzügl. Kosten",
+                  "Transaktionsbetrag (inkl. Kosten)",
+                  "Zwischensumme Artikel",
+                  "Verpackung und Versand",
+                  "Vom Verkäufer eingezogene Steuer",
+                  "Von eBay eingezogene Steuer",
+                  "Fixer Anteil der Verkaufsprovision",
+                  "Variabler Anteil der Verkaufsprovision",
+                  "Gebühr für gesetzliche Betriebskosten",
+                  "Gebühr für sehr hohe Quote an „nicht wie beschriebenen Artikeln“",
+                  "Gebühr für unterdurchschnittlichen Servicestatus",
+                  "Internationale Gebühr"
+                  ]
 
 def load_ebay_csv(path: str) -> pd.DataFrame:
     """Liest einen ebay transaktionsbericht ein"""
@@ -30,11 +45,20 @@ def convert_dates(transaktionen: pd.DataFrame) -> pd.DataFrame:
 
     return ergebnis
 
+def sum_or_none(werte: pd.Series) -> Decimal | None:
+    """Summiert die Werte gibt aber None zurück wenn alle leer sind"""
+    if werte.isna().all():
+        return None
+        
+    return werte.sum()
+
+
 def build_orders(transaktionen: pd.DataFrame) -> pd.DataFrame:
     """Fasst alle Bestellungszeilen in eine Zeile pro Bestellung um"""
     ergebnis = transaktionen.groupby("Bestellnummer").agg(
-        netto=("Betrag abzügl. Kosten", "sum"),
+        netto=("Betrag abzügl. Kosten", sum_or_none),
         order_date=("Datum der Transaktionserstellung", "first")
+
     )
 
     return ergebnis
