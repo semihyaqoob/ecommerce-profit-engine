@@ -38,20 +38,30 @@ def test_build_orders():
     bestellungen = pd.DataFrame({
         "Bestellnummer": ["22-15314-49031" ,"22-15314-49031" , "22-15314-49031", "11-11111-11111"],
         "Datum der Transaktionserstellung": [datetime(2026, 11, 25), datetime(2026, 11, 25), datetime(2026, 11, 25), datetime(2026, 11, 28)],
-        "Betrag abzügl. Kosten": [Decimal("58.34"),None, None, Decimal("20.00")]
+        "Betrag abzügl. Kosten": [Decimal("58.34"),None, None, Decimal("20.00")],
+        "Zwischensumme Artikel": [None, Decimal("46.99"), Decimal("22.99"), Decimal("25.00")],
+        "Fixer Anteil der Verkaufsprovision": [None, Decimal("-0.54"), None, Decimal("-0.35")],
+        "Variabler Anteil der Verkaufsprovision": [None, Decimal("-7.27"), Decimal("-3.83"), Decimal("-2.80")]
     })
 
     ergebnis = build_orders(bestellungen)
 
     assert len(ergebnis) == 2
     assert ergebnis.loc["22-15314-49031", "netto"] == Decimal("58.34")
+    assert ergebnis.loc["22-15314-49031", "zwischensumme"] == Decimal("69.98")
+    assert ergebnis.loc["22-15314-49031", "provision_fix"] == Decimal("-0.54")
+    assert ergebnis.loc["22-15314-49031", "provision_variabel"] == Decimal("-11.10")
+        
 
 
 def test_netto_null():
     nulltest = pd.DataFrame({
     "Bestellnummer": ["212","212"],
     "Betrag abzügl. Kosten": [None,None],
-    "Datum der Transaktionserstellung": [datetime(2026, 11, 25), datetime(2026, 11, 25)]
+    "Datum der Transaktionserstellung": [datetime(2026, 11, 25), datetime(2026, 11, 25)],
+    "Zwischensumme Artikel": [None, None],
+    "Fixer Anteil der Verkaufsprovision": [None, None],
+    "Variabler Anteil der Verkaufsprovision": [None, None]
     })
 
     nulltest = build_orders(nulltest)
@@ -66,9 +76,10 @@ def test_build_items():
         "Bestellnummer": ["22-15314-49031", "22-15314-49031", "22-15314-49031", "11-11111-11111"],
         "Artikelnr.": ["--", "198544181176", "198718981187", "198507797072"],
         "Stückzahl": ["--", "1", "1", "2"],
-        "Zwischensumme Artikel": [None, Decimal("46.99"), Decimal("22.99"), Decimal("37.98")]
+        "Zwischensumme Artikel": [None, Decimal("46.99"), Decimal("22.99"), Decimal("37.98")],
     })
 
     ergebnis = build_items(bpitems)
 
     assert len(ergebnis) == 3
+   

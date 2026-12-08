@@ -57,7 +57,10 @@ def build_orders(transaktionen: pd.DataFrame) -> pd.DataFrame:
     """Fasst alle Bestellungszeilen in eine Zeile pro Bestellung um"""
     ergebnis = transaktionen.groupby("Bestellnummer").agg(
         netto=("Betrag abzügl. Kosten", sum_or_none),
-        order_date=("Datum der Transaktionserstellung", "first")
+        order_date=("Datum der Transaktionserstellung", "first"),
+        zwischensumme=("Zwischensumme Artikel", sum_or_none),
+        provision_fix=("Fixer Anteil der Verkaufsprovision", sum_or_none),
+        provision_variabel=("Variabler Anteil der Verkaufsprovision", sum_or_none)
     )
 
     return ergebnis
