@@ -1,6 +1,6 @@
 import pandas as pd
 from decimal import Decimal
-from src.ebay_parser import filter_orders, convert_amounts, convert_dates, build_orders, parse_german_decimal, build_items, build_ad_fees
+from src.ebay_parser import filter_orders, convert_amounts, convert_dates, build_orders, parse_german_decimal, build_items, build_ad_fees, build_account_expenses
 from datetime import datetime
 
 def test_filter_orders_behaelt_nur_bestellungen():
@@ -94,3 +94,16 @@ def test_build_ad_fees():
     ergebnis = build_ad_fees(anzeigen)
     assert len(ergebnis) == 1
     assert ergebnis.loc["11-11111-11111", "anzeigengebuehr"] == Decimal("-1.77")
+
+def test_build_account_expenses():
+    zeilen = pd.DataFrame({
+        "Typ": ["Andere Gebühr", "Andere Gebühr", "Andere Gebühr", "Bestellung", "Andere Gebühr"],
+        "Beschreibung": ["Angebotsgebühr", "Angebotsgebühr", "Top-Shop: Abonnementgebühr 1. - 31. Oct", "--", "Gebühr für Basis-Anzeigen"],
+        "Bestellnummer": ["--", "--", "--", "22-22222-22222", "22-22222-22222"],
+        "Betrag abzügl. Kosten": [Decimal("-0.06"), Decimal("-0.06"), Decimal("-95.14"), Decimal("30.00"), Decimal("-3.54")]
+    })
+
+    ergebnis = build_account_expenses(zeilen)
+
+    assert len(ergebnis) == 3
+    assert ergebnis["Betrag abzügl. Kosten"].sum() == Decimal("-95.26")
