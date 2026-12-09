@@ -1,6 +1,6 @@
 import pandas as pd
 from decimal import Decimal
-from src.ebay_parser import filter_orders, convert_amounts, convert_dates, build_orders, parse_german_decimal, build_items, build_ad_fees, build_account_expenses
+from src.ebay_parser import filter_orders, convert_amounts, convert_dates, build_orders, parse_german_decimal, build_items, build_ad_fees, build_account_expenses, build_refunds
 from datetime import datetime
 
 def test_filter_orders_behaelt_nur_bestellungen():
@@ -107,3 +107,16 @@ def test_build_account_expenses():
 
     assert len(ergebnis) == 3
     assert ergebnis["Betrag abzügl. Kosten"].sum() == Decimal("-95.26")
+
+def test_build_refunds():
+    zeilen = pd.DataFrame({
+        "Typ": ["Rückerstattung", "Rückerstattung", "Fall", "Bestellung", "Andere Gebühr"],
+                "Bestellnummer": ["22-22222-22222", "22-22222-22222", "22-22222-55555", "22-22222-88888", "--"],
+                "Betrag abzügl. Kosten": [Decimal("-11.99"), Decimal("11.99"), Decimal("-23.14"), Decimal("30.00"), Decimal("-3.54")]
+    })
+
+    ergebnis = build_refunds(zeilen)
+
+    assert len(ergebnis) == 2
+    assert ergebnis.loc["22-22222-22222", "rueckerstattung"] == Decimal("0")
+    assert ergebnis.loc["22-22222-55555", "rueckerstattung"] == Decimal("-23.14")

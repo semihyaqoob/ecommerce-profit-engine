@@ -87,3 +87,13 @@ def build_account_expenses(transaktionen: pd.DataFrame) -> pd.DataFrame:
     ergebnis = accgebuehren_zeilen
 
     return ergebnis
+
+def build_refunds(transaktionen: pd.DataFrame) -> pd.DataFrame:
+    """Gibt eine Tabelle zurück mit allen Rückerstattungen, summiert Rückerstattungen und Fälle pro Bestellung."""
+    refundzeilen = transaktionen[(transaktionen["Typ"].isin(["Rückerstattung", "Fall"])) & ((transaktionen["Bestellnummer"].str.strip() != "--"))]
+
+    ergebnis = refundzeilen.groupby("Bestellnummer").agg(
+        rueckerstattung=("Betrag abzügl. Kosten", sum_or_none)
+    )
+
+    return ergebnis
