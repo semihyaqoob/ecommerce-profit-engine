@@ -70,3 +70,13 @@ def build_items(transaktionen: pd.DataFrame) -> pd.DataFrame:
     ergebnis = transaktionen[transaktionen["Artikelnr."] != "--"]
 
     return ergebnis
+
+def build_ad_fees(transaktionen: pd.DataFrame) -> pd.DataFrame:
+    """fasst alle anzeigegebühren einer bestellung in eine zeile pro bestellung"""
+    anzeigen_zeilen = transaktionen[(transaktionen["Typ"] == "Andere Gebühr") & (transaktionen["Beschreibung"] == "Gebühr für Basis-Anzeigen ")]
+
+    ergebnis = anzeigen_zeilen.groupby("Bestellnummer").agg(
+        anzeigengebuehr=("Betrag abzügl. Kosten", sum_or_none)
+    )
+
+    return ergebnis

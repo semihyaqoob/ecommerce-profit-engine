@@ -1,6 +1,6 @@
 import pandas as pd
 from decimal import Decimal
-from src.ebay_parser import filter_orders, convert_amounts, convert_dates, build_orders, parse_german_decimal, build_items
+from src.ebay_parser import filter_orders, convert_amounts, convert_dates, build_orders, parse_german_decimal, build_items, build_ad_fees
 from datetime import datetime
 
 def test_filter_orders_behaelt_nur_bestellungen():
@@ -82,4 +82,15 @@ def test_build_items():
     ergebnis = build_items(bpitems)
 
     assert len(ergebnis) == 3
-   
+
+def test_build_ad_fees():
+    anzeigen = pd.DataFrame({
+        "Typ": ["Andere Gebühr", "Andere Gebühr", "Andere Gebühr", "Bestellung"],
+        "Beschreibung": ["Gebühr für Basis-Anzeigen", "Gebühr für Basis-Anzeigen", "Angebotsgebühr", "--"],
+        "Bestellnummer": ["11-11111-11111", "11-11111-11111", "--", "22-22222-22222"],
+        "Betrag abzügl. Kosten": [Decimal("-1.27"), Decimal("-0.50"), Decimal("-0.06"), Decimal("30.00")]
+    })
+
+    ergebnis = build_ad_fees(anzeigen)
+    assert len(ergebnis) == 1
+    assert ergebnis.loc["11-11111-11111", "anzeigengebuehr"] == Decimal("-1.77")
