@@ -97,3 +97,13 @@ def build_refunds(transaktionen: pd.DataFrame) -> pd.DataFrame:
     )
 
     return ergebnis
+
+def combine_orders(bestellungen: pd.DataFrame, anzeigen: pd.DataFrame, erstattungen: pd.DataFrame) -> pd.DataFrame:
+    """Joint alle relevanten daten in eine tabelle"""
+    ergebnis = bestellungen.join(anzeigen, how="left")
+    ergebnis = ergebnis.join(erstattungen, how="left")
+    
+    ergebnis["anzeigengebuehr"] = ergebnis["anzeigengebuehr"].fillna(Decimal("0"))
+    ergebnis["rueckerstattung"] = ergebnis["rueckerstattung"].fillna(Decimal("0"))
+
+    return ergebnis

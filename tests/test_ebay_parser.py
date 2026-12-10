@@ -1,6 +1,6 @@
 import pandas as pd
 from decimal import Decimal
-from src.ebay_parser import filter_orders, convert_amounts, convert_dates, build_orders, parse_german_decimal, build_items, build_ad_fees, build_account_expenses, build_refunds
+from src.ebay_parser import filter_orders, convert_amounts, convert_dates, build_orders, parse_german_decimal, build_items, build_ad_fees, build_account_expenses, build_refunds, combine_orders
 from datetime import datetime
 
 def test_filter_orders_behaelt_nur_bestellungen():
@@ -120,3 +120,21 @@ def test_build_refunds():
     assert len(ergebnis) == 2
     assert ergebnis.loc["22-22222-22222", "rueckerstattung"] == Decimal("0")
     assert ergebnis.loc["22-22222-55555", "rueckerstattung"] == Decimal("-23.14")
+
+def test_combine_orders():
+    bestellungen = pd.DataFrame({
+        "netto": [Decimal("50.00"), Decimal("30.00")]}, index=["11-11111-11111", "22-22222-22222"])
+
+    anzeigen = pd.DataFrame({
+        "anzeigengebuehr": [Decimal("-2.00")]}, index=["11-11111-11111"])
+
+    erstattungen = pd.DataFrame({
+            "rueckerstattung": [Decimal("-30.00")]}, index=["22-22222-22222"])
+
+    kombonation = combine_orders(bestellungen, anzeigen, erstattungen) 
+
+    assert len(kombonation) == 2
+    assert kombonation.loc["11-11111-11111", "anzeigengebuehr"] == Decimal("-2.00")
+    assert kombonation.loc["22-22222-22222", "rueckerstattung"] == Decimal("-30.00")
+    assert kombonation.loc["11-11111-11111", "rueckerstattung"] == Decimal("0")
+    assert kombonation.loc["22-22222-22222", "anzeigengebuehr"] == Decimal("0")
