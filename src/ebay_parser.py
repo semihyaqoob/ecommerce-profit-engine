@@ -107,3 +107,22 @@ def combine_orders(bestellungen: pd.DataFrame, anzeigen: pd.DataFrame, erstattun
     ergebnis["rueckerstattung"] = ergebnis["rueckerstattung"].fillna(Decimal("0"))
 
     return ergebnis
+
+def parse_ebay_report(path: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Bekommt den Transaktionsbericht von Ebay und gibt drei Tabellen mit gereinigten daten zurück"""
+    raw = load_ebay_csv(path)
+    werte = convert_amounts(raw, BETRAGSSPALTEN)
+    daten = convert_dates(werte)
+    bestellzeilen = filter_orders(daten)
+    bestellungen = build_orders(bestellzeilen)
+    artikel = build_items(bestellzeilen)
+    anzeigen = build_ad_fees(daten)
+    rueckerstattungen = build_refunds(daten)
+    kontokosten = build_account_expenses(daten)
+    kombo = combine_orders(bestellungen, anzeigen, rueckerstattungen)
+
+    return kombo, artikel, kontokosten
+
+
+
+
