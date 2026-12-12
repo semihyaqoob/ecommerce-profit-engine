@@ -1,7 +1,7 @@
 import pandas as pd
 from decimal import Decimal
-from src.ecomsniper_parser import combine_exports, convert_ecom_amounts
-
+from src.ecomsniper_parser import combine_exports, convert_ecom_amounts, convert_ecom_dates
+from datetime import datetime
 
 def test_combine_exports():
     alt = pd.DataFrame({
@@ -36,3 +36,14 @@ def test_convert_ecom_amounts():
     assert ergebnis[ergebnis["Ebay Order Id#"] == "B"]["Grand Total"].iloc[0] is None
     assert ergebnis[ergebnis["Ebay Order Id#"] == "C"]["Profit"].iloc[0] == Decimal("-0.38")
     assert ergebnis["Ebay Order Id#"].tolist() == ["A", "B", "C"]
+
+
+def test_convert_ecom_dates():
+    daten = pd.DataFrame({
+        "Date of Sale": ["24. Aug 2026", "9. Dec 2026"]
+    })
+
+    ergebnis = convert_ecom_dates(daten)
+
+    assert ergebnis["Date of Sale"].iloc[0] == datetime(2026, 8, 24)
+    assert ergebnis["Date of Sale"].iloc[1] == datetime(2026, 12, 9)

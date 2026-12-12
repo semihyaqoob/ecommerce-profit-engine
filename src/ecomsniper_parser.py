@@ -21,4 +21,11 @@ def convert_ecom_amounts(tabelle: pd.DataFrame, spalten: list[str]) -> pd.DataFr
 
     return ergebnis
 
+def convert_ecom_dates(tabelle: pd.DataFrame) -> pd.DataFrame:
+    """Wandelt die Datume von text in datetime um"""
+    ergebnis = tabelle.copy()
+
+    ergebnis["Date of Sale"] = pd.to_datetime(ergebnis["Date of Sale"], format="%d. %b %Y")
+
+    return ergebnis
 
