@@ -1,5 +1,5 @@
 from decimal import Decimal, InvalidOperation
-from src.parsing import parse_german_decimal, parse_german_date
+from src.parsing import parse_german_decimal, parse_german_date, parse_decimal
 import pytest
 from datetime import datetime
 
@@ -68,3 +68,20 @@ def test_monate_ebay_es(text, erwartet):
 ])
 def test_leere_werte_ergeben_none(value):
     assert parse_german_decimal(value) is None
+
+@pytest.mark.parametrize("betrag, umwandlung", [
+    ("12.13", Decimal("12.13")),
+    ("4.2", Decimal("4.2")),
+    ("27", Decimal("27")),
+    ("-0.38", Decimal("-0.38"))
+])
+def test_parse_decimal(betrag, umwandlung):
+    assert parse_decimal(betrag) == umwandlung
+
+@pytest.mark.parametrize("leer", [
+    "",
+    float("nan"),
+    None
+])
+def test_leere_werte_ergeben_none_ecomsniper(leer):
+    assert parse_decimal(leer) is None

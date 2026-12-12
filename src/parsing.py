@@ -58,5 +58,18 @@ def parse_german_decimal(value: str | float | None) -> Decimal | None:
     return Decimal(cleaned)
 
 
+def parse_decimal(betrag: str | float | None) -> Decimal | None:
+    """Wandelt mit Punkt als Dezimaltrenner zahlentext in decimal um"""
+
+    if pd.isna(betrag):
+        return None
+
+    cleaned = betrag.strip()
+
+    if cleaned == "":
+        return None
+
+    return Decimal(cleaned)
+
 
     
