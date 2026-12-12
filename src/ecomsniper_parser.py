@@ -1,5 +1,8 @@
 import pandas as pd
 from decimal import Decimal
+from src.parsing import parse_decimal
+
+ECOM_BETRAGSSPALTEN = ["Order Earnings", "Grand Total", "Profit"]
 
 
 def combine_exports(exports: list[pd.DataFrame]) -> pd.DataFrame:
@@ -8,3 +11,14 @@ def combine_exports(exports: list[pd.DataFrame]) -> pd.DataFrame:
     kombo = kombo.drop_duplicates(subset="Ebay Order Id#", keep="last")
 
     return kombo
+
+def convert_ecom_amounts(tabelle: pd.DataFrame, spalten: list[str]) -> pd.DataFrame:
+    """Wandelt die angegebenen Spalten von Text in Decimal um, leere Werte werden None"""
+    ergebnis = tabelle.copy()
+
+    for spalte in spalten:
+        ergebnis[spalte] = ergebnis[spalte].apply(parse_decimal)
+
+    return ergebnis
+
+
