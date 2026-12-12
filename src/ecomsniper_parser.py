@@ -29,3 +29,16 @@ def convert_ecom_dates(tabelle: pd.DataFrame) -> pd.DataFrame:
 
     return ergebnis
 
+
+def add_flags(tabelle: pd.DataFrame) -> pd.DataFrame:
+    """fügt zwei spalten hin zu: Cashback und missing cogs"""
+    ergebnis = tabelle.copy()
+
+    #cashback
+    ergebnis["cashback"] = ergebnis["Amazon Order Id#"].str.contains("cb|cashback", case=False, na=False)
+
+   #missing_cogs
+    ergebnis["missing_cogs"] = ergebnis["Grand Total"].isna()
+
+    return ergebnis
+

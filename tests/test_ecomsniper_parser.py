@@ -1,6 +1,6 @@
 import pandas as pd
 from decimal import Decimal
-from src.ecomsniper_parser import combine_exports, convert_ecom_amounts, convert_ecom_dates
+from src.ecomsniper_parser import combine_exports, convert_ecom_amounts, convert_ecom_dates, add_flags
 from datetime import datetime
 
 def test_combine_exports():
@@ -47,3 +47,15 @@ def test_convert_ecom_dates():
 
     assert ergebnis["Date of Sale"].iloc[0] == datetime(2026, 8, 24)
     assert ergebnis["Date of Sale"].iloc[1] == datetime(2026, 12, 9)
+
+def test_add_flags():
+    bestellungen = pd.DataFrame({
+        "Ebay Order Id#": ["A", "B", "C", "D", "E", "F"],
+        "Amazon Order Id#": ["304-8188529-3845103", "cb 30", "5,72 cashback", "2 in 1 bestellung", None, " 304-6115299-3808345"],
+        "Grand Total": [Decimal("8.99"), Decimal("9.94"), Decimal("40.42"), Decimal("33.23"), None, Decimal("11.97")],
+    })
+
+    ergebnis = add_flags(bestellungen)
+
+    assert ergebnis["cashback"].tolist() == [False, True, True, False, False, False]
+    assert ergebnis["missing_cogs"].tolist() == [False, False, False, False, True, False]
