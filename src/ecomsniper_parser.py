@@ -52,3 +52,33 @@ def decode_sku(sku: str | float | None) -> str | None:
 
     return decodiert
 
+def build_ecom_orders(tabelle: pd.DataFrame) -> pd.DataFrame:
+    """Gibt eine Tabelle zurück mit allen relevanten daten von Ecomsniper"""
+    ergebnis = tabelle.copy()
+
+    ergebnis["product_id"] = ergebnis["Ebay Sku"].apply(decode_sku)
+
+    ergebnis["Quantity Sold"] = ergebnis["Quantity Sold"].astype(int)
+
+
+    ergebnis = ergebnis[[
+    "Ebay Order Id#",
+    "eBay Username",
+    "Date of Sale",
+    "Item Name",
+    "product_id",
+    "Quantity Sold",
+    "Order Earnings",
+    "Grand Total",
+    "Profit",
+    "cashback",
+    "missing_cogs",
+]]
+
+    ergebnis = ergebnis.rename(columns={"eBay Username": "account", "Date of Sale": "sale_date", "Item Name": "item_name", "Quantity Sold": "quantity_sold", "Order Earnings": "order_earnings", "Profit": "ecom_profit", "Ebay Order Id#": "order_id", "Grand Total": "cogs"})
+
+    ergebnis = ergebnis.set_index("order_id")
+
+    return ergebnis
+
+    
