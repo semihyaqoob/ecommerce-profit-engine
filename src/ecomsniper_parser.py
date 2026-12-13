@@ -1,6 +1,7 @@
 import pandas as pd
 from decimal import Decimal
 from src.parsing import parse_decimal
+import base64
 
 ECOM_BETRAGSSPALTEN = ["Order Earnings", "Grand Total", "Profit"]
 
@@ -41,4 +42,13 @@ def add_flags(tabelle: pd.DataFrame) -> pd.DataFrame:
     ergebnis["missing_cogs"] = ergebnis["Grand Total"].isna()
 
     return ergebnis
+
+def decode_sku(sku: str | float | None) -> str | None:
+    """Dekodiert die Base64-kodierte eBay-SKU zur Amazon-ASIN. Leere Werte werden None."""
+    if sku is None or pd.isna(sku):
+        return None
+    
+    decodiert = base64.b64decode(sku).decode()
+
+    return decodiert
 

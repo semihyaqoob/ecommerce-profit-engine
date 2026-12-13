@@ -1,7 +1,8 @@
 import pandas as pd
 from decimal import Decimal
-from src.ecomsniper_parser import combine_exports, convert_ecom_amounts, convert_ecom_dates, add_flags
+from src.ecomsniper_parser import combine_exports, convert_ecom_amounts, convert_ecom_dates, add_flags, decode_sku
 from datetime import datetime
+import pytest
 
 def test_combine_exports():
     alt = pd.DataFrame({
@@ -59,3 +60,17 @@ def test_add_flags():
 
     assert ergebnis["cashback"].tolist() == [False, True, True, False, False, False]
     assert ergebnis["missing_cogs"].tolist() == [False, False, False, False, True, False]
+
+
+@pytest.mark.parametrize("leer", [
+    None,
+    float("nan")
+])
+def test_decode_sku_empty(leer):
+    assert decode_sku(leer) is None 
+
+def test_decode_sku():
+    assert decode_sku("QjBGQ0MyTjNEUw==") == "B0FCC2N3DS"
+
+    
+
