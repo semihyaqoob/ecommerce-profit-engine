@@ -2,8 +2,21 @@ import pandas as pd
 from decimal import Decimal
 from src.parsing import parse_decimal
 import base64
+from glob import glob
 
 ECOM_BETRAGSSPALTEN = ["Order Earnings", "Grand Total", "Profit"]
+
+def load_ecom_csvs(ordner: str) -> list[pd.DataFrame]:
+    """Lädt imports von Ecomsniper und packt sie in eine Liste nach dem einlesen als DataFrame"""
+    pfade = sorted(glob(ordner + "/ebayOrders*.csv"))
+
+    exports = []
+
+    for pfad in pfade:
+        tabelle = pd.read_csv(pfad, dtype=str)
+        exports.append(tabelle)
+
+    return exports
 
 
 def combine_exports(exports: list[pd.DataFrame]) -> pd.DataFrame:
@@ -13,6 +26,7 @@ def combine_exports(exports: list[pd.DataFrame]) -> pd.DataFrame:
 
     return kombo
 
+
 def convert_ecom_amounts(tabelle: pd.DataFrame, spalten: list[str]) -> pd.DataFrame:
     """Wandelt die angegebenen Spalten von Text in Decimal um, leere Werte werden None"""
     ergebnis = tabelle.copy()
@@ -21,6 +35,7 @@ def convert_ecom_amounts(tabelle: pd.DataFrame, spalten: list[str]) -> pd.DataFr
         ergebnis[spalte] = ergebnis[spalte].apply(parse_decimal)
 
     return ergebnis
+
 
 def convert_ecom_dates(tabelle: pd.DataFrame) -> pd.DataFrame:
     """Wandelt die Datume von text in datetime um"""
@@ -43,6 +58,7 @@ def add_flags(tabelle: pd.DataFrame) -> pd.DataFrame:
 
     return ergebnis
 
+
 def decode_sku(sku: str | float | None) -> str | None:
     """Dekodiert die Base64-kodierte eBay-SKU zur Amazon-ASIN. Leere Werte werden None."""
     if sku is None or pd.isna(sku):
@@ -51,6 +67,7 @@ def decode_sku(sku: str | float | None) -> str | None:
     decodiert = base64.b64decode(sku).decode()
 
     return decodiert
+
 
 def build_ecom_orders(tabelle: pd.DataFrame) -> pd.DataFrame:
     """Gibt eine Tabelle zurück mit allen relevanten daten von Ecomsniper"""
@@ -80,5 +97,18 @@ def build_ecom_orders(tabelle: pd.DataFrame) -> pd.DataFrame:
     ergebnis = ergebnis.set_index("order_id")
 
     return ergebnis
+
+
+def parse_ecomsniper(ordner: str) -> pd.DataFrame:
+    """Lädt alle EcomSniper-Exporte aus dem Ordner und gibt eine bereinigte Tabelle mit einer Zeile pro Bestellung zurück."""
+    exporte = load_ecom_csvs(ordner)
+    kombiniert = combine_exports(exporte)
+    betraege = convert_ecom_amounts(kombiniert, ECOM_BETRAGSSPALTEN)
+    daten = convert_ecom_dates(betraege)
+    flags = add_flags(daten)
+    tabelle = build_ecom_orders(flags)
+
+    return tabelle
+
 
     
