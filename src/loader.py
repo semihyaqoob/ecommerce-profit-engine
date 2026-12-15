@@ -4,7 +4,6 @@ import pandas as pd
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 from sqlalchemy.engine import Engine
-
 from src.database import Order, OrderItem, AccountExpense, ImportBatch
 
 def nan_zu_none(wert: object) -> object:
@@ -47,3 +46,24 @@ def import_orders(session: Session, ergebnis: pd.DataFrame) -> tuple[int, int]:
     return neu, aktualisiert
 
 
+def import_items(session: Session, artikel: pd.DataFrame) -> int:
+    session.execute(delete(OrderItem))
+    anzahl = 0
+
+    for index, zeile in artikel.iterrows():
+        item = OrderItem(
+            ebay_order_id=zeile["Bestellnummer"].strip(),
+            ebay_item_number=nan_zu_none(zeile["Artikelnr."]),
+            title=zeile["Angebotstitel"],
+            sku=nan_zu_none(zeile["Bestandseinheit"]),
+            quantity=int(zeile["Stückzahl"]),
+            item_gross_price=nan_zu_none(zeile["Zwischensumme Artikel"])
+        )
+        session.add(item)
+        anzahl += 1
+
+    return anzahl
+
+
+
+        

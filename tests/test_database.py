@@ -3,7 +3,7 @@ import pandas as pd
 from src.loader import nan_zu_none
 from sqlalchemy.orm import Session
 from src.database import init_db, Order
-from src.loader import nan_zu_none, import_orders
+from src.loader import nan_zu_none, import_orders, import_items
 
 def test_nan_zu_none():
 
@@ -55,3 +55,34 @@ def test_import_orders():
 
         assert neu == 0
         assert aktualisiert == 2
+
+def test_import_items():
+    engine = init_db("sqlite:///:memory:")
+
+    artikel = pd.DataFrame(
+        {
+            "Bestellnummer": ["A", "A", "B"],
+            "Artikelnr.": ["111", "222", "333"],
+            "Angebotstitel": ["Lampe", "Kabel", "Tasse"],
+            "Bestandseinheit": ["sku1", "sku2", "sku3"],
+            "Stückzahl": ["1", "2", "1"],
+            "Zwischensumme Artikel": [Decimal("20.00"), Decimal("10.00"), Decimal("8.50")],
+        }
+    )
+
+    with Session(engine) as session:
+        session.add(Order(ebay_order_id="A", order_date=pd.Timestamp("2026-11-01")))
+        session.add(Order(ebay_order_id="B", order_date=pd.Timestamp("2026-11-02")))
+        session.commit()
+
+        anzahl = import_items(session, artikel)
+        session.commit()
+
+        assert anzahl == 3
+        assert len(session.get(Order, "A").items) == 2
+        assert session.get(Order, "A").items[1].quantity == 2
+
+        anzahl = import_items(session, artikel)
+        session.commit()
+
+        assert len(session.get(Order, "A").items) == 2
