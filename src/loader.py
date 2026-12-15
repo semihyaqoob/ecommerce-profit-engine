@@ -81,6 +81,25 @@ def import_expenses(session: Session, gebuehren: pd.DataFrame) -> int:
     return anzahl
 
 
+def run_import(engine: Engine, ergebnis: pd.DataFrame, artikel: pd.DataFrame, kontokosten: pd.DataFrame, dateiname: str) -> tuple[int, int, int, int]: 
+    with Session(engine) as session:
+        neu, aktualisiert = import_orders(session, ergebnis)
+        session.flush()
+
+        anzahl_items = import_items(session, artikel)
+        anzahl_expenses = import_expenses(session, kontokosten)
+
+        audits = ImportBatch(
+            source_type="ebay+ecomsniper",
+            file_name=dateiname,
+            rows_processed=len(ergebnis),
+            rows_inserted=neu,
+            rows_updated=aktualisiert,
+        )
+        session.add(audits)
+        session.commit()
+
+    return neu, aktualisiert, anzahl_items, anzahl_expenses
 
 
         

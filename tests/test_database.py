@@ -1,9 +1,10 @@
 from decimal import Decimal
 import pandas as pd
 from src.loader import nan_zu_none
+from sqlalchemy import select
 from sqlalchemy.orm import Session
-from src.database import init_db, Order, AccountExpense
-from src.loader import nan_zu_none, import_orders, import_items, import_expenses
+from src.database import init_db, Order, AccountExpense, ImportBatch
+from src.loader import nan_zu_none, import_orders, import_items, import_expenses, run_import
 
 def test_nan_zu_none():
 
@@ -116,3 +117,56 @@ def test_import_expenses():
         #Runde 2:
         alle = session.scalars(select(AccountExpense)).all()
         assert len(alle) == 2
+
+
+def test_run_import():
+    engine = init_db("sqlite:///:memory:")
+
+    ergebnis = pd.DataFrame(
+        {
+            "order_date": [pd.Timestamp("2026-11-01")],
+            "account": ["konto_a"],
+            "zwischensumme": [Decimal("60.00")],
+            "provision_fix": [Decimal("-0.35")],
+            "provision_variabel": [Decimal("-7.65")],
+            "anzeigengebuehr": [Decimal("-2.00")],
+            "rueckerstattung": [Decimal("0")],
+            "netto": [Decimal("50.00")],
+            "order_earnings": [Decimal("50.00")],
+            "cogs": [Decimal("30.00")],
+            "gewinn": [Decimal("18.00")],
+            "cashback": [False],
+            "missing_cogs": [False],
+            "voll_erstattet": [False],
+        },
+        index=["A"],
+    )
+    artikel = pd.DataFrame(
+        {
+            "Bestellnummer": ["A"],
+            "Artikelnr.": ["111"],
+            "Angebotstitel": ["Lampe"],
+            "Bestandseinheit": ["sku1"],
+            "Stückzahl": ["1"],
+            "Zwischensumme Artikel": [Decimal("60.00")],
+        }
+    )
+    kontokosten = pd.DataFrame(
+        {
+            "Datum der Transaktionserstellung": [pd.Timestamp("2026-11-01")],
+            "Typ": ["Gebühr"],
+            "Beschreibung": ["Shop-Abo"],
+            "Betrag abzügl. Kosten": [Decimal("-39.95")],
+        }
+    )
+
+    ergebnis1 = run_import(engine, ergebnis, artikel, kontokosten, "test.csv")
+    ergebnis2 = run_import(engine, ergebnis, artikel, kontokosten, "test.csv")
+
+    with Session(engine) as session:
+        batches = session.scalars(select(ImportBatch)).all()
+
+        assert ergebnis1 == (1, 0, 1, 1)
+        assert ergebnis2 == (0, 1, 1, 1)
+        assert len(batches) == 2
+        assert batches[1].rows_updated == 1
