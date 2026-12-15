@@ -32,22 +32,20 @@ class Order(Base):
     __tablename__ = "orders"
 
     ebay_order_id: Mapped[str] = mapped_column(String(50), primary_key=True)
-    amazon_order_id: Mapped[str | None] = mapped_column(String(50))
     order_date: Mapped[datetime] = mapped_column(DateTime)
+    account: Mapped[str | None] = mapped_column(String(50))
     ecomsniper_earnings: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     amazon_cost: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     ebay_gross_revenue: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
-    ebay_selling_fee: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
     ebay_ad_fee: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
+    ebay_fee_fixed: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
+    ebay_fee_variable: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
     refund_net: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
-    held_amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
-    is_returned: Mapped[bool] = mapped_column(Boolean, default=False)
-    fulfillment_type: Mapped[str] = mapped_column(String(10), default="auto")
-    amazon_note: Mapped[str | None] = mapped_column(String(100))
     ebay_net_amount: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
-    has_official_ebay_data: Mapped[bool] = mapped_column(Boolean, default=False)
-    profit_margin_pct: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     net_profit: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    cashback: Mapped[bool] = mapped_column(Boolean, default=False)
+    missing_cogs: Mapped[bool] = mapped_column(Boolean, default=False)
+    voll_erstattet: Mapped[bool] = mapped_column(Boolean, default=False)
     last_batch_id: Mapped[int | None] = mapped_column(ForeignKey("import_batches.batch_id"))
     items: Mapped[list["OrderItem"]] = relationship(back_populates="order", cascade="all, delete-orphan")
     # forward reference 
@@ -66,8 +64,18 @@ class OrderItem(Base):
     title: Mapped[str] = mapped_column(String(150))
     quantity: Mapped[int] = mapped_column(Integer, default=1)
     item_gross_price: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
-    is_item_returned: Mapped[bool] = mapped_column(Boolean, default=False)
     order: Mapped["Order"] = relationship(back_populates="items")
+
+class AccountExpense(Base):
+    """Kontogebühren: eine Zeile pro Konto Gebühr die keiner Bestellung zugeordnet ist"""
+
+    __tablename__ = "account_expenses"
+
+    expense_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    expense_date: Mapped[datetime] = mapped_column(DateTime)
+    expense_type: Mapped[str] = mapped_column(String(50))
+    description: Mapped[str | None] = mapped_column(String(200))
+    amount: Mapped[Decimal] = mapped_column(Numeric(10, 2))
 
 
 @event.listens_for(Engine, "connect")
