@@ -15,3 +15,35 @@ def nan_zu_none(wert: object) -> object:
 
     return wert
 
+def import_orders(session: Session, ergebnis: pd.DataFrame) -> tuple[int, int]:
+    """Importiert die Bestellungen in die Datenbank und gibt die anzahl der neuen un aktualisierten einträge"""
+
+    neu, aktualisiert = 0, 0
+
+    for bestellnummer, zeile in ergebnis.iterrows():
+        bestellung = session.get(Order, bestellnummer)
+        if bestellung is None:
+            bestellung = Order(ebay_order_id=bestellnummer)
+            session.add(bestellung)
+            neu += 1
+        else:
+            aktualisiert += 1
+
+        bestellung.order_date = nan_zu_none(zeile["order_date"])
+        bestellung.account = nan_zu_none(zeile["account"])
+        bestellung.ebay_gross_revenue = nan_zu_none(zeile["zwischensumme"])
+        bestellung.ebay_fee_fixed = nan_zu_none(zeile["provision_fix"])
+        bestellung.ebay_fee_variable = nan_zu_none(zeile["provision_variabel"])
+        bestellung.ebay_ad_fee = nan_zu_none(zeile["anzeigengebuehr"])
+        bestellung.refund_net = nan_zu_none(zeile["rueckerstattung"])
+        bestellung.ebay_net_amount = nan_zu_none(zeile["netto"])
+        bestellung.ecomsniper_earnings = nan_zu_none(zeile["order_earnings"])
+        bestellung.amazon_cost = nan_zu_none(zeile["cogs"])
+        bestellung.net_profit = nan_zu_none(zeile["gewinn"])
+        bestellung.cashback = nan_zu_none(zeile["cashback"])
+        bestellung.missing_cogs = nan_zu_none(zeile["missing_cogs"])
+        bestellung.voll_erstattet = nan_zu_none(zeile["voll_erstattet"])
+
+    return neu, aktualisiert
+
+
