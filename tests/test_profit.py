@@ -12,6 +12,7 @@ def test_calculate_profit():
     ecom = pd.DataFrame({
         "cogs": [Decimal("30.00"), Decimal("9.99")],
         "missing_cogs": [False, False],
+        "cashback": [False, False],
     }, index=["A", "C"])
 
     ergebnis = calculate_profit(ebay, ecom)
@@ -36,6 +37,7 @@ def test_voll_erstattet():
         {
             "cogs": [Decimal("30.00")],
             "missing_cogs": [False],
+            "cashback": [False]
         },
         index=["A"],
     )
@@ -51,4 +53,8 @@ def test_voll_erstattet():
     assert ergebnis.loc["F", "voll_erstattet"] == False
     assert ergebnis.loc["S", "missing_cogs"] == False
     assert ergebnis.loc["F", "missing_cogs"] == True
-    
+    assert ergebnis.loc["S", "cashback"] == False
+    assert ergebnis.loc["F", "cashback"] == False
+
+
+

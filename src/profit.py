@@ -21,6 +21,7 @@ def calculate_profit(ebay: pd.DataFrame, ecom: pd.DataFrame) -> pd.DataFrame:
     ergebnis = ebay.join(ecom, how="left")
 
     ergebnis["missing_cogs"] = ergebnis["missing_cogs"].fillna(True)
+    ergebnis["cashback"] = ergebnis["cashback"].fillna(False)
 
     ergebnis["voll_erstattet"] = ergebnis.apply(ist_voll_erstattet, axis=1)
 
