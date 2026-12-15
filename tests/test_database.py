@@ -2,8 +2,8 @@ from decimal import Decimal
 import pandas as pd
 from src.loader import nan_zu_none
 from sqlalchemy.orm import Session
-from src.database import init_db, Order
-from src.loader import nan_zu_none, import_orders, import_items
+from src.database import init_db, Order, AccountExpense
+from src.loader import nan_zu_none, import_orders, import_items, import_expenses
 
 def test_nan_zu_none():
 
@@ -85,4 +85,34 @@ def test_import_items():
         anzahl = import_items(session, artikel)
         session.commit()
 
+        #Runde 2:
         assert len(session.get(Order, "A").items) == 2
+
+
+def test_import_expenses():
+    engine = init_db("sqlite:///:memory:")
+
+    kontokosten = pd.DataFrame(
+        {
+            "Datum der Transaktionserstellung": [pd.Timestamp("2026-11-01"), pd.Timestamp("2026-11-15")],
+            "Typ": ["Gebühr", "Gebühr"],
+            "Beschreibung": ["Shop-Abo", float("nan")],
+            "Betrag abzügl. Kosten": [Decimal("-39.95"), Decimal("-1.20")],
+        }
+    )
+
+    with Session(engine) as session:
+        anzahl = import_expenses(session, kontokosten)
+        session.commit()
+
+        #Runde 1:
+        assert anzahl == 2
+        alle = session.scalars(select(AccountExpense)).all()
+        assert len(alle) == 2
+
+        anzahl = import_expenses(session, kontokosten)
+        session.commit()
+
+        #Runde 2:
+        alle = session.scalars(select(AccountExpense)).all()
+        assert len(alle) == 2

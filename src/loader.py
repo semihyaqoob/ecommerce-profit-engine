@@ -64,6 +64,23 @@ def import_items(session: Session, artikel: pd.DataFrame) -> int:
 
     return anzahl
 
+def import_expenses(session: Session, gebuehren: pd.DataFrame) -> int:
+    session.execute(delete(AccountExpense))
+    anzahl = 0
+
+    for index, zeile in gebuehren.iterrows():
+        gebuehr = AccountExpense(
+            expense_date=zeile["Datum der Transaktionserstellung"],
+            expense_type=zeile["Typ"],
+            description=nan_zu_none(zeile["Beschreibung"]),
+            amount=zeile["Betrag abzügl. Kosten"]
+        )
+        session.add(gebuehr)
+        anzahl += 1
+
+    return anzahl
+
+
 
 
         
