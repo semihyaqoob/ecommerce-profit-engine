@@ -40,7 +40,7 @@ Das Dashboard zeigt Umsatz, echten Gewinn und Marge, die Kostenstruktur vom Umsa
 
 **Ergebnis (Juni–November 2026):** Von 11.422,92 € Umsatz bleiben nach Einkauf, eBay-Provision, Werbung, Erstattungen und Kontogebühren **1.463,94 € echter Gewinn (12,8 % Marge)**. Der größte Kostenblock ist der Einkauf mit gut der Hälfte des Umsatzes.
 
-**Erkenntnis:** Der Gewinn pro Monat ist gestiegen, die Marge aber von rund 26 % auf rund 14 % gefallen. Die Ursache steckt in den Daten: Als privater Verkäufer fielen keine Verkaufsgebühren an, nach dem Wechsel zum gewerblichen Konto schon.
+**Erkenntnis:** Der Gewinn pro Monat ist gestiegen, die Marge aber von rund 26 % auf rund 14 % gefallen. Die Monatsansicht zeigt, dass die Kosten pro verkauftem Euro mit wachsendem Umsatz gestiegen sind.
 
 Die Datenqualitäts-Kacheln prüfen sich selbst (DAX-Measures): Import vollständig, keine doppelten Bestellungen, Summe des Wasserfalls gleich echtem Gewinn. Schlägt eine Prüfung fehl, springt sie auf ✗.
 
