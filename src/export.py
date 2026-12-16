@@ -16,7 +16,7 @@ def build_kostenstruktur(orders: pd.DataFrame, expenses: pd.DataFrame) -> pd.Dat
         (1, "Umsatz Artikel", umsatz),
         (2, "eBay-Provision", provision),
         (3, "Versand & Sonstiges", versand_sonstiges),
-        (4, "Anzeigen", orders["ebay_ad_fee"].sum()),
+        (4, "Werbung", orders["ebay_ad_fee"].sum()),
         (5, "Erstattungen", orders["refund_net"].sum()),
         (6, "Einkauf", -orders["amazon_cost"].sum()),
         (7, "Kontogebühren", expenses["amount"].sum()),
